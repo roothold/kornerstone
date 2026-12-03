@@ -16,11 +16,22 @@ chrome = (ROOT / "events.html").read_text()
 header = chrome[chrome.index("<body>") + 6: chrome.index("</header>") + 9]
 footer = chrome[chrome.index('<footer class="site-footer">'): chrome.index('<script src="assets/script.js"')]
 
-chips = [f'<button type="button" class="gal-chip" data-day="all" aria-pressed="true">All nights<small>{total}</small></button>']
+TOTAL_DAYS = 21
+nums = []
+for n in range(1, TOTAL_DAYS + 1):
+    day = f"{n:02d}"
+    wk = " gal-num--wk" if n in (8, 15) else ""
+    if day in days:
+        nums.append(f'<button type="button" class="gal-num{wk}" data-day="{day}" aria-pressed="false" aria-label="Day {n}, {len(days[day])} photos" title="Day {n}: {len(days[day])} photos">{n}</button>')
+    else:
+        nums.append(f'<button type="button" class="gal-num{wk}" disabled aria-label="Day {n}, no photos yet" title="Day {n}: no photos yet">{n}</button>')
+nav = ('<button type="button" class="gal-chip" data-day="all" aria-pressed="true">All nights</button>'
+       '<span class="gal-nav__label" aria-hidden="true">Day</span>'
+       '<div class="gal-days" role="group" aria-label="Jump to a night">' + "".join(nums) + '</div>'
+       f'<span class="gal-count" data-gal-count>{total} photos</span>')
 sections = []
 for day, items in days.items():
     n = int(day)
-    chips.append(f'<button type="button" class="gal-chip" data-day="{day}" aria-pressed="false">Day {n}<small>{len(items)}</small></button>')
     tiles = []
     for i, (key, w, h) in enumerate(items, 1):
         cls = "gal-item gal-item--p" if h > w else "gal-item"
@@ -75,11 +86,10 @@ html = f'''<!DOCTYPE html>
       <div>
         <span class="eyebrow">{EVENT['dates']}</span>
         <h2>{EVENT['name']}</h2>
-        <p>Three weeks of nightly worship in Lagos and online. New nights are added as the event continues. <a href="{EVENT['page']}" style="color:var(--blue);font-weight:600;">Event details</a></p>
+        <p>Three weeks of nightly worship in Lagos and online. {len(days)} nights so far, with more added as the event continues. <a href="{EVENT['page']}" style="color:var(--blue);font-weight:600;">Event details</a></p>
       </div>
-      <span class="gal-count" data-gal-count>{total} photos</span>
     </div>
-    <div class="gal-bar"><div class="gal-chips" role="group" aria-label="Filter photos by night">{''.join(chips)}</div></div>
+    <div class="gal-bar"><div class="gal-nav" role="group" aria-label="Filter photos by night">{nav}</div></div>
 {chr(10).join(sections)}
     <p class="gal-credit">Tap any photo to view it full screen. Swipe or use the arrow keys to move between photos.</p>
   </div>

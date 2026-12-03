@@ -706,10 +706,23 @@ a.event-card:hover .event-more { gap: 10px; color: var(--blue-2, var(--blue)); }
 .gal-intro p { color: var(--muted); margin-top:10px; max-width:60ch; }
 .gal-count { font-family:var(--display); font-weight:600; font-size:.9rem; color:var(--muted); white-space:nowrap; }
 .gal-bar { position: sticky; top: 76px; z-index: 30; margin: 0 -30px 34px; padding: 12px 30px; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-block: 1px solid var(--line); }
-.gal-chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-.gal-chips::-webkit-scrollbar { display:none; }
+.gal-nav { display:flex; align-items:center; gap:10px; }
+.gal-nav__label { flex:0 0 auto; margin-left:8px; padding-left:16px; border-left:1px solid var(--line-2); font-family:var(--display); font-weight:700; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.gal-days { display:flex; flex:0 1 auto; min-width:0; gap:3px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:3px; }
+.gal-days::-webkit-scrollbar { display:none; }
+.gal-num { flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:0; background:transparent; font-family:var(--display); font-weight:600; font-size:14px; color:var(--text); cursor:pointer; transition: background .2s, color .2s; }
+.gal-num--wk { margin-left:12px; }
+@media (hover: hover) { .gal-num:hover:not(:disabled) { background: rgba(35,95,223,.12); color: var(--blue); } }
+.gal-num[aria-pressed="true"], .gal-num[aria-pressed="true"]:hover:not(:disabled) { background: var(--blue); color:#fff; }
+.gal-num:disabled { color: var(--line-2); cursor: default; }
+.gal-num:focus-visible { outline: 3px solid var(--blue-2); outline-offset: 2px; }
+.gal-nav .gal-count { margin-left:auto; padding-left:12px; }
+@media (max-width: 1000px) {
+  .gal-nav .gal-count, .gal-nav__label { display:none; }
+  .gal-days { flex:1 1 auto; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right:28px; }
+  .gal-num { width:38px; height:38px; }
+}
 .gal-chip { flex:0 0 auto; font-family:var(--display); font-weight:600; font-size:14px; padding:10px 18px; border-radius:999px; border:1.5px solid var(--line-2); background:#fff; color:var(--text); cursor:pointer; transition: background .2s, color .2s, border-color .2s; }
-.gal-chip small { font-weight:500; opacity:.6; margin-left:6px; font-size:12px; }
 .gal-chip:hover { border-color: var(--blue); color: var(--blue); }
 .gal-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color:#fff; }
 .gal-day { container-type: inline-size; margin-bottom: 56px; scroll-margin-top: 150px; }

@@ -2,7 +2,7 @@
 (function () {
   var days = Array.prototype.slice.call(document.querySelectorAll('.gal-day'));
   if (!days.length) return;
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.gal-chip'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.gal-bar [data-day]'));
   var countEl = document.querySelector('[data-gal-count]');
   var total = document.querySelectorAll('.gal-item').length;
 
@@ -13,7 +13,7 @@
     days.forEach(function (d) { d.hidden = day !== 'all' && d.dataset.day !== day; });
     chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.day === day)); });
     var n = visibleItems().length;
-    if (countEl) countEl.textContent = day === 'all' ? total + ' photos' : n + ' of ' + total + ' photos';
+    if (countEl) countEl.textContent = day === 'all' ? total + ' photos' : 'Day ' + parseInt(day, 10) + ' \u00b7 ' + n + ' photos';
     var active = chips.filter(function (c) { return c.dataset.day === day; })[0];
     if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     if (scroll) {
