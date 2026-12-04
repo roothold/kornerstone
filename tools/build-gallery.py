@@ -86,7 +86,7 @@ html = f'''<!DOCTYPE html>
       <div>
         <span class="eyebrow">{EVENT['dates']}</span>
         <h2>{EVENT['name']}</h2>
-        <p>Three weeks of nightly worship in Lagos and online. {len(days)} nights so far, with more added as the event continues. <a href="{EVENT['page']}" style="color:var(--blue);font-weight:600;">Event details</a></p>
+        <p>Three weeks of nightly worship in Lagos and online. {'All 21 nights are here.' if len(days) == 21 else str(len(days)) + ' nights so far, with more added as the event continues.'} <a href="{EVENT['page']}" style="color:var(--blue);font-weight:600;">Event details</a></p>
       </div>
     </div>
     <div class="gal-bar"><div class="gal-nav" role="group" aria-label="Filter photos by night">{nav}</div></div>
