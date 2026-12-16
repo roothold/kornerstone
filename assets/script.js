@@ -12,26 +12,119 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Mobile nav
+  // Mobile menu — a full-screen sheet built from the desktop nav, so every
+  // page keeps exactly the same links. It lives on <body> (not inside the
+  // header) so it always fills the screen with its close button at the top.
+  // NEXT_EVENTS feeds the "Next up" card: keep it in step with events.html.
+  const NEXT_EVENTS = [
+    { slug: 'charity-outreach', title: 'Charity Outreach', when: 'Fri 18 Dec, 9:00 AM WAT', end: '2026-12-18T13:00:00+01:00' },
+    { slug: 'cross-over-service', title: 'Cross Over Service', when: 'Wed 30 Dec, 6:00 PM WAT', end: '2026-12-30T22:00:00+01:00' },
+  ];
   const toggle = document.querySelector('.nav-toggle');
   const links = document.querySelector('.nav-links');
   if (toggle && links) {
-    toggle.addEventListener('click', () => {
-      const open = links.classList.toggle('open');
-      toggle.classList.toggle('open', open);
-      if (header) header.classList.toggle('menu-open', open);
+    const homeLink = links.querySelector('a[href$="index.html"]');
+    const prefix = homeLink ? homeLink.getAttribute('href').replace(/index\.html$/, '') : '';
+    const logo = document.querySelector('.site-header .logo');
+    const watch = document.querySelector('.nav-cta .btn');
+    const here = location.pathname.split('/').pop() || 'index.html';
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const linkHTML = (a, cls) => {
+      const href = a.getAttribute('href');
+      const ext = a.target === '_blank' ? ' target="_blank" rel="noopener"' : '';
+      const cur = href && href.split('/').pop().split('#')[0] === here && !ext ? ' aria-current="page"' : '';
+      return '<a class="' + cls + '" href="' + esc(href) + '"' + ext + cur + '>' + esc(a.textContent.trim()) + '</a>';
+    };
+    let body = '', gid = 0, giveHref = prefix + 'giving.html';
+    Array.from(links.children).forEach((el) => {
+      if (el.matches('a')) { body += linkHTML(el, 'msheet__link'); return; }
+      if (!el.matches('.has-dropdown')) return;
+      const label = el.querySelector(':scope > a').textContent.trim();
+      const kids = Array.from(el.querySelectorAll('.dropdown a'));
+      if (label === 'Give' && kids[0]) giveHref = kids[0].getAttribute('href');
+      const open = kids.some((k) => (k.getAttribute('href') || '').split('/').pop() === here);
+      const id = 'msheet-g' + (++gid);
+      body += '<div class="msheet__group' + (open ? ' is-open' : '') + '"><button class="msheet__head" type="button" aria-expanded="' + open + '" aria-controls="' + id + '">' + esc(label) +
+        '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>' +
+        '<div class="msheet__sub" id="' + id + '"' + (open ? '' : ' hidden') + '>' + kids.map((k) => linkHTML(k, 'msheet__sublink')).join('') + '</div></div>';
+    });
+    const now = Date.now();
+    const next = NEXT_EVENTS.find((e) => new Date(e.end).getTime() > now);
+    const nextHTML = next ? '<a class="msheet__next" href="' + prefix + 'events/' + next.slug + '.html"><span class="msheet__next-tag">Next up</span><span class="msheet__next-title">' + esc(next.title) + '</span><span class="msheet__next-when">' + esc(next.when) + '</span></a>' : '';
+    const sheet = document.createElement('div');
+    sheet.className = 'msheet'; sheet.id = 'mobile-menu'; sheet.hidden = true;
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Menu');
+    sheet.innerHTML =
+      '<div class="msheet__bar">' + (logo ? '<a class="msheet__logo" href="' + esc(logo.getAttribute('href')) + '"><img src="' + esc((logo.querySelector('.logo-black') || logo.querySelector('img')).getAttribute('src')) + '" alt="Kornerstone Prophetic Ministry" /></a>' : '') +
+      '<button class="msheet__close" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Close</span></button></div>' +
+      '<nav class="msheet__body" aria-label="Primary">' + nextHTML + body + '</nav>' +
+      '<div class="msheet__foot">' + (watch ? '<a class="btn btn--blue" href="' + esc(watch.getAttribute('href')) + '" target="_blank" rel="noopener">Watch Live</a>' : '') +
+      '<a class="btn btn--outline" href="' + esc(giveHref) + '">Give</a></div>';
+    document.body.appendChild(sheet);
+    toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'mobile-menu');
+    const closeBtn = sheet.querySelector('.msheet__close');
+    function setOpen(open) {
+      sheet.hidden = !open;
+      document.documentElement.classList.toggle('msheet-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
       document.body.style.overflow = open ? 'hidden' : '';
+      if (open) closeBtn.focus(); else toggle.focus();
+    }
+    toggle.addEventListener('click', () => setOpen(true));
+    closeBtn.addEventListener('click', () => setOpen(false));
+    sheet.addEventListener('click', (e) => {
+      const head = e.target.closest('.msheet__head');
+      if (head) {
+        const g = head.parentElement, open = !g.classList.contains('is-open');
+        g.classList.toggle('is-open', open); head.setAttribute('aria-expanded', String(open));
+        g.querySelector('.msheet__sub').hidden = !open; return;
+      }
+      if (e.target.closest('a')) setOpen(false);
     });
-    links.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => {
-        if (a.closest('.has-dropdown') && a.querySelector('.chev') && window.innerWidth <= 980) return;
-        links.classList.remove('open');
-        toggle.classList.remove('open');
-        if (header) header.classList.remove('menu-open');
-        document.body.style.overflow = '';
-      });
+    sheet.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { setOpen(false); return; }
+      if (e.key !== 'Tab') return;
+      const f = Array.from(sheet.querySelectorAll('a[href], button')).filter((x) => x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     });
+    window.addEventListener('resize', () => { if (!sheet.hidden && window.innerWidth > 980) setOpen(false); });
   }
+
+  // Worship playlist — a small player in the bottom-right corner of every page.
+  // The Spotify player loads only when someone opens it.
+  (function initPlaylist() {
+    const ID = '4kjlZFnKCfyGbl2cTOo7CE';
+    const wrap = document.createElement('div');
+    wrap.className = 'wplayer';
+    wrap.innerHTML =
+      '<div class="wplayer__panel" id="wplayer-panel" role="dialog" aria-label="Worship playlist" hidden>' +
+        '<div class="wplayer__head"><span class="wplayer__title">Worship playlist</span>' +
+        '<a class="wplayer__open" href="https://open.spotify.com/playlist/' + ID + '" target="_blank" rel="noopener">Open in Spotify</a>' +
+        '<button class="wplayer__close" type="button" aria-label="Close playlist"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+        '<div class="wplayer__frame"></div>' +
+      '</div>' +
+      '<button class="wplayer__launch" type="button" aria-expanded="false" aria-controls="wplayer-panel">' +
+        '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>' +
+        '<span>Worship playlist</span></button>';
+    document.body.appendChild(wrap);
+    const panel = wrap.querySelector('.wplayer__panel');
+    const launch = wrap.querySelector('.wplayer__launch');
+    const frame = wrap.querySelector('.wplayer__frame');
+    function setOpen(open) {
+      if (open && !frame.firstChild) {
+        frame.innerHTML = '<iframe title="Kornerstone worship playlist on Spotify" src="https://open.spotify.com/embed/playlist/' + ID +
+          '?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+      }
+      panel.hidden = !open; wrap.classList.toggle('is-open', open);
+      launch.setAttribute('aria-expanded', String(open));
+      if (!open) launch.focus();
+    }
+    launch.addEventListener('click', () => setOpen(panel.hidden));
+    wrap.querySelector('.wplayer__close').addEventListener('click', () => setOpen(false));
+    panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  })();
 
   // Scroll reveal
   const reveals = document.querySelectorAll('.reveal');
