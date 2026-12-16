@@ -1,6 +1,7 @@
 /* Kornerstone Prophetic Ministry — interactions */
 (function () {
   'use strict';
+  document.documentElement.classList.add('js');
 
   // Sticky header state
   const header = document.querySelector('.site-header');
@@ -376,6 +377,11 @@
       if (empty) empty.hidden = !first;
       if (first && list.hasAttribute('data-hide-when-empty') && scope) scope.setAttribute('hidden', '');
     });
+    // Past events: a card waiting for its event to finish appears once it has
+    document.querySelectorAll('[data-show-after]').forEach((card) => {
+      const end = new Date(card.getAttribute('data-show-after')).getTime();
+      if (!isNaN(end) && now >= end) card.hidden = false;
+    });
     const bands = Array.from(document.querySelectorAll('.event-countdown[data-event-target]'));
     let shown = false;
     bands.forEach((band) => {
@@ -384,6 +390,80 @@
       if (shown || now >= end) band.setAttribute('hidden', '');
       else shown = true;
     });
+  })();
+
+  // Presence — fine motes of light drifting up through the hero's beam.
+  // Stops when the visitor pauses motion, the tab is hidden or the hero is
+  // off screen; draws one still frame when reduced motion is requested.
+  (function initPresence() {
+    const hero = document.querySelector('.hero');
+    const canvas = hero && hero.querySelector('.hero__motes');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    const btn = hero.querySelector('.hero__motion');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const glow = (getComputedStyle(document.documentElement).getPropertyValue('--glow-rgb').trim() || '214 230 255').split(/\s+/).join(',');
+    let w = 0, h = 0, dpr = 1, motes = [], raf = 0, visible = true, paused = false, last = 0;
+    function beamX(y) { // centre line of the beam: falls from upper right toward the figure
+      const narrow = w < 900;
+      const top = w * (narrow ? 0.62 : 0.66), slope = narrow ? -0.18 : -0.28;
+      return top + y * slope;
+    }
+    function spawn(anyY) {
+      const y = anyY ? Math.random() * h : h + 10;
+      const spread = (0.05 + 0.13 * (y / h)) * w;
+      return { x: beamX(y) + (Math.random() - 0.5) * 2 * spread, y, r: 0.5 + Math.random() * 1.6,
+        vy: 6 + Math.random() * 14, vx: (Math.random() - 0.5) * 6, ph: Math.random() * Math.PI * 2, tw: 0.6 + Math.random() * 1.4 };
+    }
+    function size() {
+      const r = hero.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2); w = r.width; h = r.height;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(90, Math.max(36, w / 16)));
+      motes = Array.from({ length: n }, () => spawn(true));
+    }
+    function draw(t, dt) {
+      ctx.clearRect(0, 0, w, h);
+      for (const m of motes) {
+        m.y -= m.vy * dt; m.x += (m.vx + Math.sin(t / 2400 + m.ph) * 4) * dt;
+        if (m.y < -10) Object.assign(m, spawn(false));
+        const off = Math.abs(m.x - beamX(m.y)) / ((0.05 + 0.13 * (m.y / h)) * w + 1);
+        const inBeam = Math.max(0, 1 - off);
+        const a = inBeam * (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / 1000 * m.tw + m.ph))) * Math.min(1, t / 2500);
+        if (a < 0.02) continue;
+        ctx.beginPath(); ctx.fillStyle = 'rgba(' + glow + ',' + a.toFixed(3) + ')';
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    let t0 = 0;
+    function frame(now) {
+      if (!t0) t0 = now;
+      const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+      draw(now - t0, dt);
+      raf = requestAnimationFrame(frame);
+    }
+    function sync() {
+      const run = visible && !paused && !reduce.matches && !document.hidden;
+      if (run && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (reduce.matches) draw(4000, 0);
+    }
+    size();
+    window.addEventListener('resize', () => { size(); sync(); });
+    document.addEventListener('visibilitychange', sync);
+    if (reduce.addEventListener) reduce.addEventListener('change', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }).observe(hero);
+    }
+    if (btn) btn.addEventListener('click', () => {
+      paused = !paused;
+      hero.classList.toggle('is-still', paused);
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = paused ? 'Play motion' : 'Pause motion';
+      sync();
+    });
+    sync();
   })();
 
   // "This Week at Kornerstone" — auto-update dates + today marker from local calendar
