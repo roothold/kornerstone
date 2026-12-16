@@ -42,7 +42,7 @@
         </div>
       </div>
       <div class="has-dropdown">
-        <a href="meetings.html" class="active">Gather <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="meetings.html">Gather <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="dropdown">
           <a href="meetings.html">Weekly Meetings</a>
           <a href="events.html">Events</a>
@@ -50,6 +50,7 @@
           <a href="https://youtube.com/kstonecc" target="_blank" rel="noopener">Watch Live</a>
         </div>
       </div>
+      <a href="events.html" class="active">Events</a>
       <div class="has-dropdown">
         <a href="counselling.html">Grow <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="dropdown">
@@ -85,21 +86,42 @@
 </section>
 <section class="section">
   <div class="container">
-    <h2 class="h-lg reveal" style="margin-bottom:8px;">Upcoming</h2>
-    <p class="lead reveal" style="margin-bottom:32px;color:var(--muted-d);">What's next on the Kornerstone calendar.</p>
-    <div class="event-grid">
-      <a class="event-card reveal" href="events/charity-outreach.html" style="text-decoration:none;color:inherit;display:block;">
-        <span class="when">Fri 18 Dec 2026 &middot; 9 AM</span>
-        <h3>Charity Outreach</h3>
-        <p>A day of practical love, serving our community through the Christmas season. 6a, Norman Williams Street, Ikoyi.</p>
-        <span class="event-more">See details <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px;"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
-      <a class="event-card reveal" href="events/cross-over-service.html" data-delay="1" style="text-decoration:none;color:inherit;display:block;">
-        <span class="when">Wed 30 Dec 2026 &middot; 6 &ndash; 10 PM</span>
-        <h3>Cross Over Service</h3>
-        <p>Worship, thanksgiving and prayer as we cross over into 2027 together. 6a, Norman Williams Street, Ikoyi.</p>
-        <span class="event-more">See details <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px;"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
+    <div data-upcoming-scope>
+      <div class="upcoming-head reveal">
+        <div>
+          <h2 class="h-lg" id="upcoming">Upcoming</h2>
+          <p>Dates, times and places for what's next. Tap an event for details.</p>
+        </div>
+      </div>
+      <div class="up-grid" data-upcoming data-feature-next>
+        <a class="up-card up-card--next" href="events/charity-outreach.html" data-event-end="2026-12-18T13:00:00+01:00">
+          <div class="up-card__media">
+            <img src="assets/photography/charity-feeding-program.jpg" alt="A child receiving a bowl of food" loading="lazy" />
+            <span class="up-date" aria-hidden="true"><span class="up-date__m">DEC</span><span class="up-date__d">18</span></span>
+          </div>
+          <div class="up-card__body">
+            <span class="up-next">Next up</span>
+            <h3>Charity Outreach</h3>
+            <p class="up-meta">18 December 2026 · Friday · from 9:00 AM WAT<br /><span>6a Norman Williams Street, Ikoyi</span></p>
+            <p class="up-desc">Serving our community through the Christmas season. Come ready to help.</p>
+            <span class="event-more">Event details <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" style="vertical-align:-2px;"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+        <a class="up-card" href="events/cross-over-service.html" data-event-end="2026-12-30T22:00:00+01:00">
+          <div class="up-card__media">
+            <img src="assets/photography/meeting-prophetic-vigil.jpg" alt="A candle lit over an open Bible" loading="lazy" />
+            <span class="up-date" aria-hidden="true"><span class="up-date__m">DEC</span><span class="up-date__d">30</span></span>
+          </div>
+          <div class="up-card__body">
+            <span class="up-next" hidden>Next up</span>
+            <h3>Cross Over Service</h3>
+            <p class="up-meta">30 December 2026 · Wednesday · 6:00 – 10:00 PM WAT<br /><span>6a Norman Williams Street, Ikoyi</span></p>
+            <p class="up-desc">Worship, thanksgiving and prayer as we cross from 2026 into 2027 together.</p>
+            <span class="event-more">Event details <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" style="vertical-align:-2px;"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+      </div>
+      <p class="up-empty" hidden>New dates are announced soon. Follow <a href="https://instagram.com/kstone_pm" target="_blank" rel="noopener">@kstone_pm</a> or subscribe below to hear first.</p>
     </div>
 
     <h2 class="h-lg reveal" style="margin:80px 0 8px;">Signature gatherings</h2>

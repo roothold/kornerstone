@@ -348,6 +348,44 @@
     });
   })();
 
+  // Upcoming events — each [data-event-end] card hides itself once its event is
+  // over, the first remaining card in a [data-upcoming] list becomes "Next up",
+  // and the empty message shows when nothing is left. Homepage countdown bands
+  // show one at a time: only the next event that hasn't ended.
+  (function initUpcoming() {
+    const now = Date.now();
+    document.querySelectorAll('[data-upcoming]').forEach((list) => {
+      const cards = Array.from(list.querySelectorAll('[data-event-end]'));
+      let first = true;
+      cards.forEach((card) => {
+        const end = new Date(card.getAttribute('data-event-end')).getTime();
+        const over = !isNaN(end) && now >= end;
+        if (over) { card.setAttribute('hidden', ''); card.classList.remove('up-card--next'); return; }
+        const badge = card.querySelector('.up-next');
+        if (first && list.hasAttribute('data-feature-next')) {
+          card.classList.add('up-card--next');
+          if (badge) badge.hidden = false;
+        } else {
+          card.classList.remove('up-card--next');
+          if (badge) badge.hidden = true;
+        }
+        first = false;
+      });
+      const scope = list.closest('[data-upcoming-scope]') || list.parentElement;
+      const empty = scope && scope.querySelector('.up-empty');
+      if (empty) empty.hidden = !first;
+      if (first && list.hasAttribute('data-hide-when-empty') && scope) scope.setAttribute('hidden', '');
+    });
+    const bands = Array.from(document.querySelectorAll('.event-countdown[data-event-target]'));
+    let shown = false;
+    bands.forEach((band) => {
+      const start = new Date(band.getAttribute('data-event-target')).getTime();
+      const end = start + parseFloat(band.getAttribute('data-event-end-offset-hours') || '3') * 3600000;
+      if (shown || now >= end) band.setAttribute('hidden', '');
+      else shown = true;
+    });
+  })();
+
   // "This Week at Kornerstone" — auto-update dates + today marker from local calendar
   // Week runs Monday → Sunday (ISO). JS getDay(): 0=Sun...6=Sat, so we shift Sunday to 7.
   // The "· Today" suffix is CSS pseudo-content (see styles.css), so this JS only
