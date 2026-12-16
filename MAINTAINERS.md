@@ -7,7 +7,7 @@ This repo auto-deploys to Vercel whenever anything merges into `main`. You don't
 - **kstonepm.org** (Prophetic Ministry) is the `roothold/kornerstone` repo
 - **kstonecc.org** (Counselling Centre) is the `roothold/kornerstone-counselling` repo
 
-Pages live at the repo root as `.html` files. Shared design lives in `assets/styles.css`. The ministry site also has event pages in `events/`.
+Pages live at the repo root as `.html` files. The live site drops the `.html` (`vercel.json` turns on `cleanUrls`), so `about.html` is served at `/about` and old `.html` links redirect. In links between pages, leave `.html` off: `href="about"`, `href="../events"`, and `href="./"` (or `../` inside `events/`) for the homepage. Shared design lives in `assets/styles.css`. The ministry site also has event pages in `events/`.
 
 ## Common edits (walk-through)
 
@@ -27,7 +27,7 @@ Easiest path: copy an existing event page and edit.
 2. Click the **Copy raw file** icon (top-right of the file view).
 3. Create a new file at `events/your-new-event.html` and paste.
 4. Edit title, date, time, body copy, and the links in the JSON-LD block at the top.
-5. Open `events.html` and copy an existing event card, change the slug (`href="events/your-new-event.html"`), the date chip, the title and the one-line summary.
+5. Open `events.html` and copy an existing event card, change the slug (`href="events/your-new-event"`, no `.html`), the date chip, the title and the one-line summary. Add the event to the homepage "Upcoming events" cards in `index.html`, and to `NEXT_EVENTS` near the top of `assets/script.js` (the mobile menu's "Next up" card). Each card hides itself after its `data-event-end` time and the matching "Past events" card appears.
 
 ### 3. Change the homepage countdown target (ministry)
 

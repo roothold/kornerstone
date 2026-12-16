@@ -119,7 +119,7 @@
     else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.4) close();
   }, { passive: true });
 
-  // Deep link: event-images.html#d03-07 opens that photo
+  // Deep link: event-images#d03-07 opens that photo
   var target = location.hash && document.getElementById(location.hash.slice(1));
   if (target && target.classList.contains('gal-item')) open(target);
 })();

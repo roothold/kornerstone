@@ -66,10 +66,10 @@ html = f'''<!DOCTYPE html>
 <meta property="og:site_name" content="Kornerstone Prophetic Ministry" />
 <meta property="og:title" content="Event Images: {EVENT['name']}" />
 <meta property="og:description" content="{desc}" />
-<meta property="og:url" content="https://kstonepm.org/event-images.html" />
+<meta property="og:url" content="https://kstonepm.org/event-images" />
 <meta property="og:image" content="{og}" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="canonical" href="https://kstonepm.org/event-images.html" />
+<link rel="canonical" href="https://kstonepm.org/event-images" />
 </head>
 <body>{header}
 <section class="page-hero">
@@ -77,7 +77,7 @@ html = f'''<!DOCTYPE html>
     <span class="eyebrow reveal">Gallery</span>
     <h1 class="h-xl reveal" data-delay="1">Event Images</h1>
     <p class="lead center reveal" data-delay="2" style="margin:22px auto 0;color:var(--muted-d);">Moments from our gatherings, night by night. Find yourself, relive the room, and share it with someone who should have been there.</p>
-    <p class="crumb reveal" data-delay="2"><a href="index.html">Home</a> / <a href="events.html">Events</a> / Event Images</p>
+    <p class="crumb reveal" data-delay="2"><a href="./">Home</a> / <a href="events">Events</a> / Event Images</p>
   </div>
 </section>
 <section class="section section--tight" style="padding-top:64px;">

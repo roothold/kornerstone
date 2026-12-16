@@ -23,26 +23,28 @@
   const toggle = document.querySelector('.nav-toggle');
   const links = document.querySelector('.nav-links');
   if (toggle && links) {
-    const homeLink = links.querySelector('a[href$="index.html"]');
-    const prefix = homeLink ? homeLink.getAttribute('href').replace(/index\.html$/, '') : '';
+    const homeLink = links.querySelector('a'); // Home is the first nav link
+    const prefix = homeLink ? homeLink.getAttribute('href').replace(/index\.html$/, '').replace(/^\.\/$/, '') : '';
     const logo = document.querySelector('.site-header .logo');
     const watch = document.querySelector('.nav-cta .btn');
-    const here = location.pathname.split('/').pop() || 'index.html';
+    // page name without ".html", so clean and old addresses both match
+    const pageOf = (h) => (h || '').split('#')[0].replace(/\/$/, '').split('/').pop().replace(/\.html$/, '').replace(/^(\.|\.\.|index)?$/, 'index');
+    const here = pageOf(location.pathname);
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const linkHTML = (a, cls) => {
       const href = a.getAttribute('href');
       const ext = a.target === '_blank' ? ' target="_blank" rel="noopener"' : '';
-      const cur = href && href.split('/').pop().split('#')[0] === here && !ext ? ' aria-current="page"' : '';
+      const cur = href && !href.includes('#') && pageOf(href) === here && !ext ? ' aria-current="page"' : '';
       return '<a class="' + cls + '" href="' + esc(href) + '"' + ext + cur + '>' + esc(a.textContent.trim()) + '</a>';
     };
-    let body = '', gid = 0, giveHref = prefix + 'giving.html';
+    let body = '', gid = 0, giveHref = prefix + 'giving';
     Array.from(links.children).forEach((el) => {
       if (el.matches('a')) { body += linkHTML(el, 'msheet__link'); return; }
       if (!el.matches('.has-dropdown')) return;
       const label = el.querySelector(':scope > a').textContent.trim();
       const kids = Array.from(el.querySelectorAll('.dropdown a'));
       if (label === 'Give' && kids[0]) giveHref = kids[0].getAttribute('href');
-      const open = kids.some((k) => (k.getAttribute('href') || '').split('/').pop() === here);
+      const open = kids.some((k) => !/^https?:/.test(k.getAttribute('href') || '') && pageOf(k.getAttribute('href')) === here);
       const id = 'msheet-g' + (++gid);
       body += '<div class="msheet__group' + (open ? ' is-open' : '') + '"><button class="msheet__head" type="button" aria-expanded="' + open + '" aria-controls="' + id + '">' + esc(label) +
         '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>' +
@@ -50,7 +52,7 @@
     });
     const now = Date.now();
     const next = NEXT_EVENTS.find((e) => new Date(e.end).getTime() > now);
-    const nextHTML = next ? '<a class="msheet__next" href="' + prefix + 'events/' + next.slug + '.html"><span class="msheet__next-tag">Next up</span><span class="msheet__next-title">' + esc(next.title) + '</span><span class="msheet__next-when">' + esc(next.when) + '</span></a>' : '';
+    const nextHTML = next ? '<a class="msheet__next" href="' + prefix + 'events/' + next.slug + '"><span class="msheet__next-tag">Next up</span><span class="msheet__next-title">' + esc(next.title) + '</span><span class="msheet__next-when">' + esc(next.when) + '</span></a>' : '';
     const sheet = document.createElement('div');
     sheet.className = 'msheet'; sheet.id = 'mobile-menu'; sheet.hidden = true;
     sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Menu');
