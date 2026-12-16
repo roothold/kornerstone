@@ -6,7 +6,9 @@
 
 :root {
   --blue:    #235FDF;   /* Heavenly Sky — primary accent */
-  --glow-rgb: 214 230 255; /* Presence: the colour of the light in the hero */
+  --glow-rgb: 214 230 255;
+  --wada-lemon: #ffefae;   /* Sanzo Wada: Pale Lemon Yellow (combination #60) */
+  --wada-tyrian: #12354e;  /* Sanzo Wada: Dark Tyrian Blue (combination #60) */ /* Presence: the colour of the light in the hero */
   --blue-d:  #1B4CB8;   /* hover */
   --blue-2:  #609DC9;   /* Graceful Blue — secondary */
   --blue-50: #EAF1FE;   /* tint */
@@ -925,3 +927,16 @@ body.lb-lock { overflow:hidden; }
 @media (prefers-reduced-motion: reduce) { .wplayer__panel { animation: none; } }
 /* the hero's motion toggle moves left so it never sits under the player */
 .hero__motion { right: auto; left: 24px; }
+
+/* Playlist player in Sanzo Wada combination #60: lemon on Tyrian blue, 11:1 contrast.
+   The lemon reads on dark sections, the Tyrian outline on light ones. */
+.wplayer__launch { background: var(--wada-lemon); color: var(--wada-tyrian); border: 2px solid var(--wada-tyrian); box-shadow: 0 0 0 3px rgb(255 239 174 / .28), 0 14px 30px -12px rgba(10,10,13,.6); }
+.wplayer__launch:hover { background: var(--wada-tyrian); color: var(--wada-lemon); }
+.wplayer__launch:focus-visible { outline: 3px solid var(--wada-lemon); outline-offset: 3px; }
+.wplayer__icon { flex: none; }
+.wplayer__panel { border: 2px solid var(--wada-tyrian); }
+.wplayer__head { background: var(--wada-tyrian); }
+.wplayer__title { color: var(--wada-lemon); }
+.wplayer__open { color: var(--wada-lemon); text-decoration: underline; text-underline-offset: 3px; }
+.wplayer__close { background: var(--wada-lemon); color: var(--wada-tyrian); }
+@media (max-width: 560px) { .wplayer__launch { width: 54px; height: 54px; } }

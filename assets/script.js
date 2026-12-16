@@ -93,6 +93,7 @@
   }
 
   // Worship playlist — a small player in the bottom-right corner of every page.
+  // Icon: "Music" by Chondon Backla, Noun Project. Colours: Sanzo Wada combination #60.
   // The Spotify player loads only when someone opens it.
   (function initPlaylist() {
     const ID = '4kjlZFnKCfyGbl2cTOo7CE';
@@ -106,7 +107,7 @@
         '<div class="wplayer__frame"></div>' +
       '</div>' +
       '<button class="wplayer__launch" type="button" aria-expanded="false" aria-controls="wplayer-panel">' +
-        '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>' +
+        '<svg class="wplayer__icon" aria-hidden="true" width="22" height="22" viewBox="18 12 66 76" fill="currentColor"><path d="m79 15.078c-0.6875-0.45703-1.5625-0.54688-2.3281-0.23828l-34.91 14.16c-0.94531 0.38281-1.5625 1.3008-1.5625 2.3203v31.32c-4.6797-3.5508-11.191-3.4102-15.711 0.34375-4.5195 3.75-5.8594 10.125-3.2344 15.379 2.6289 5.2539 8.5312 8.0078 14.246 6.6406 5.7109-1.3672 9.7344-6.4883 9.6992-12.363v-39.641l29.91-12.102v34.281c-2.1914-1.6914-4.8789-2.6094-7.6484-2.6094-4.9609 0-9.4609 2.8984-11.516 7.4102-2.0586 4.5117-1.2891 9.8125 1.9648 13.555 3.25 3.7422 8.3906 5.2422 13.145 3.8359 4.7539-1.4062 8.2539-5.4609 8.9453-10.371 0.082031-0.25 0.12891-0.50781 0.12891-0.76953v-49c0.019532-0.86328-0.40625-1.6758-1.1289-2.1523zm-46.461 65.273c-3.0977 0-5.8906-1.8672-7.0742-4.7305-1.1875-2.8633-0.53125-6.1562 1.6602-8.3477 2.1875-2.1914 5.4844-2.8477 8.3477-1.6602 2.8594 1.1836 4.7266 3.9805 4.7266 7.0781 0 4.2305-3.4297 7.6602-7.6602 7.6602zm34.922-7.4688v-0.003906c-3.1016 0.003906-5.8984-1.8594-7.0859-4.7227s-0.53516-6.1602 1.6602-8.3516c2.1914-2.1914 5.4883-2.8477 8.3516-1.6602s4.7266 3.9844 4.7227 7.0859c-0.003906 4.2227-3.4258 7.6445-7.6484 7.6484z"/></svg>' +
         '<span>Worship playlist</span></button>';
     document.body.appendChild(wrap);
     const panel = wrap.querySelector('.wplayer__panel');
